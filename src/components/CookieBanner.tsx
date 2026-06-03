@@ -1,4 +1,9 @@
 import { useMemo, useState } from "react";
+import {
+  getDefaultPreferences,
+  readStoredPreferences,
+  savePreferences,
+} from "../utils/cookies";
 
 type CookiePreferences = {
   necessary: true;
@@ -6,39 +11,13 @@ type CookiePreferences = {
   personalization: boolean;
 };
 
-const STORAGE_KEY = "exospace-cookie-preferences";
-
-const defaultPreferences: CookiePreferences = {
-  necessary: true,
-  analytics: false,
-  personalization: false,
-};
-
-function readStoredPreferences() {
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-
-    if (!value) {
-      return null;
-    }
-
-    return JSON.parse(value) as CookiePreferences;
-  } catch {
-    return null;
-  }
-}
-
-function savePreferences(preferences: CookiePreferences) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-}
-
 export function CookieBanner() {
   const [visible, setVisible] = useState(
     () => readStoredPreferences() === null,
   );
   const [customizing, setCustomizing] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>(
-    () => readStoredPreferences() ?? defaultPreferences,
+    () => readStoredPreferences() ?? getDefaultPreferences(),
   );
 
   const summary = useMemo(() => {
@@ -71,8 +50,8 @@ export function CookieBanner() {
   }
 
   function handleRejectAll() {
-    setPreferences(defaultPreferences);
-    savePreferences(defaultPreferences);
+    setPreferences(getDefaultPreferences());
+    savePreferences(getDefaultPreferences());
     setVisible(false);
     setCustomizing(false);
   }

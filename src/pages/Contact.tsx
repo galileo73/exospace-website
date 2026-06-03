@@ -1,14 +1,63 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { PageHero } from "../components/PageHero";
 import { company } from "../data/site";
+
+type FormErrors = {
+  name?: string;
+  email?: string;
+  message?: string;
+};
 
 function encodeForm(data: Record<string, string>) {
   return new URLSearchParams(data).toString();
 }
 
+function validateEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
 export function Contact() {
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  function validateField(name: string, value: string): string | undefined {
+    switch (name) {
+      case "name":
+        if (!value.trim()) return "Name is required";
+        if (value.trim().length < 2) return "Name must be at least 2 characters";
+        break;
+      case "email":
+        if (!value.trim()) return "Email is required";
+        if (!validateEmail(value)) return "Please enter a valid email address";
+        break;
+      case "message":
+        if (!value.trim()) return "Message is required";
+        if (value.trim().length < 10)
+          return "Message must be at least 10 characters";
+        break;
+    }
+    return undefined;
+  }
+
+  function handleBlur(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = event.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    const error = validateField(name, value);
+    setErrors((prev) => ({ ...prev, [name]: error }));
+  }
+
+  function handleChange(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
+    const { name, value } = event.target;
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setErrors((prev) => ({ ...prev, [name]: error }));
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,21 +65,39 @@ export function Contact() {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    const name = String(formData.get("name") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const message = String(formData.get("message") ?? "");
+
+    const newErrors: FormErrors = {
+      name: validateField("name", name),
+      email: validateField("email", email),
+      message: validateField("message", message),
+    };
+
+    setErrors(newErrors);
+    setTouched({ name: true, email: true, message: true });
+
+    if (Object.values(newErrors).some(Boolean)) {
+      setStatus("Please fix the errors above before submitting.");
+      return;
+    }
+
     const payload = {
       "form-name": "contact",
       "bot-field": String(formData.get("bot-field") ?? ""),
-      name: String(formData.get("name") ?? ""),
-      email: String(formData.get("email") ?? ""),
+      name,
+      email,
       organization: String(formData.get("organization") ?? ""),
       inquiryType: String(formData.get("inquiryType") ?? ""),
-      message: String(formData.get("message") ?? ""),
+      message,
     };
 
     try {
       setIsSubmitting(true);
       setStatus("");
 
-      await fetch("/", {
+      const response = await fetch("/", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -38,10 +105,16 @@ export function Contact() {
         body: encodeForm(payload),
       });
 
-      form.reset();
-      setStatus(
-        "Thanks. Your message has been sent. ExoSpace will get back to you soon.",
-      );
+      if (response.ok) {
+        form.reset();
+        setTouched({});
+        setErrors({});
+        setStatus(
+          "Thanks. Your message has been sent. ExoSpace will get back to you soon.",
+        );
+      } else {
+        throw new Error("Form submission failed");
+      }
     } catch {
       setStatus(
         `There was a problem sending the form. Please email ${company.email} directly.`,
@@ -50,6 +123,9 @@ export function Contact() {
       setIsSubmitting(false);
     }
   }
+
+  const inputBaseClasses =
+    "min-h-12 rounded-md border border-white/[0.15] bg-white/5 px-4 text-base text-white outline-none transition focus:border-signal-teal";
 
   return (
     <>
@@ -122,6 +198,7 @@ export function Contact() {
             netlify-honeypot="bot-field"
             className="grid gap-5 rounded-md border border-carbon-950/[0.15] bg-carbon-950 p-6 text-white md:p-8"
             onSubmit={handleSubmit}
+            noValidate
           >
             <input type="hidden" name="form-name" value="contact" />
             <p className="hidden">
@@ -133,37 +210,47 @@ export function Contact() {
 
             <div className="grid gap-5 md:grid-cols-2">
               <label className="grid gap-2 text-sm font-medium">
-                Name
+                Name <span className="text-signal-teal">*</span>
                 <input
-                  className="min-h-12 rounded-md border border-white/[0.15] bg-white/5 px-4 text-base text-white outline-none transition focus:border-signal-teal"
+                  className={`${inputBaseClasses} ${errors.name && touched.name ? "border-red-400" : ""}`}
                   name="name"
                   autoComplete="name"
                   required
+                  onBlur={handleBlur}
+                  onChange={handleChange}
                 />
+                {errors.name && touched.name && (
+                  <span className="text-xs text-red-400">{errors.name}</span>
+                )}
               </label>
               <label className="grid gap-2 text-sm font-medium">
-                Work email
+                Work email <span className="text-signal-teal">*</span>
                 <input
-                  className="min-h-12 rounded-md border border-white/[0.15] bg-white/5 px-4 text-base text-white outline-none transition focus:border-signal-teal"
+                  className={`${inputBaseClasses} ${errors.email && touched.email ? "border-red-400" : ""}`}
                   name="email"
                   type="email"
                   autoComplete="email"
                   required
+                  onBlur={handleBlur}
+                  onChange={handleChange}
                 />
+                {errors.email && touched.email && (
+                  <span className="text-xs text-red-400">{errors.email}</span>
+                )}
               </label>
             </div>
 
             <label className="grid gap-2 text-sm font-medium">
               Organization
               <input
-                className="min-h-12 rounded-md border border-white/[0.15] bg-white/5 px-4 text-base text-white outline-none transition focus:border-signal-teal"
+                className={inputBaseClasses}
                 name="organization"
                 autoComplete="organization"
               />
             </label>
 
             <label className="grid gap-2 text-sm font-medium">
-              Inquiry type
+              Inquiry type <span className="text-signal-teal">*</span>
               <select
                 className="min-h-12 rounded-md border border-white/[0.15] bg-carbon-900 px-4 text-base text-white outline-none transition focus:border-signal-teal"
                 name="inquiryType"
@@ -183,13 +270,18 @@ export function Contact() {
             </label>
 
             <label className="grid gap-2 text-sm font-medium">
-              Message
+              Message <span className="text-signal-teal">*</span>
               <textarea
-                className="min-h-40 rounded-md border border-white/[0.15] bg-white/5 px-4 py-3 text-base text-white outline-none transition focus:border-signal-teal"
+                className={`min-h-40 rounded-md border border-white/[0.15] bg-white/5 px-4 py-3 text-base text-white outline-none transition focus:border-signal-teal ${errors.message && touched.message ? "border-red-400" : ""}`}
                 name="message"
                 required
                 placeholder="Briefly describe the context, timing and the kind of support you are looking for."
+                onBlur={handleBlur}
+                onChange={handleChange}
               />
+              {errors.message && touched.message && (
+                <span className="text-xs text-red-400">{errors.message}</span>
+              )}
             </label>
 
             <button
@@ -201,7 +293,13 @@ export function Contact() {
             </button>
 
             {status ? (
-              <p className="rounded-md border border-signal-teal/40 bg-signal-teal/10 p-4 text-sm leading-6 text-steel-100">
+              <p
+                className={`rounded-md border p-4 text-sm leading-6 ${
+                  status.includes("Thanks")
+                    ? "border-signal-teal/40 bg-signal-teal/10 text-steel-100"
+                    : "border-red-400/40 bg-red-400/10 text-red-300"
+                }`}
+              >
                 {status}
               </p>
             ) : null}

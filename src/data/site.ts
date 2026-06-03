@@ -20,6 +20,7 @@ export type SeoEntry = {
   title: string;
   description: string;
   path: string;
+  includeOrganizationSchema?: boolean;
 };
 
 export type DeliveryPrinciple = {
@@ -285,12 +286,63 @@ export const digitalCapabilities: DigitalCapability[] = [
   },
 ];
 
+export type HeroHighlight = {
+  title: string;
+  detail: string;
+};
+
+export type EngagementExample = {
+  title: string;
+  body: string;
+};
+
+export const heroSignals = [
+  "Systems engineering",
+  "Validation and reviews",
+  "Technical studies",
+  "Digital support",
+];
+
+export const heroHighlights: HeroHighlight[] = [
+  {
+    title: "Requirements, architecture and interface control",
+    detail:
+      "Structured support for technical definition and coherent system baselines.",
+  },
+  {
+    title: "Verification, validation and operational readiness",
+    detail:
+      "Preparation for reviews, evidence management and delivery confidence.",
+  },
+  {
+    title: "Independent technical reviews and expert assessments",
+    detail:
+      "Focused judgement for complex decisions, risk areas and programme milestones.",
+  },
+];
+
+export const engagementExamples: EngagementExample[] = [
+  {
+    title: "Engineering reinforcement",
+    body: "Support to system engineering, requirements, interface coordination and review preparation for demanding technical activities.",
+  },
+  {
+    title: "Validation and readiness support",
+    body: "Support for validation planning, test logic, readiness evidence and technical assurance before milestones and delivery commitments.",
+  },
+  {
+    title: "Training and digital enablement",
+    body: "Knowledge transfer, technical web platforms and workflow-oriented digital support for organizations that need continuity and clarity.",
+  },
+];
+
 export const seo: Record<string, SeoEntry> = {
   home: {
     title: "ExoSpace Engineering & Consulting | Senior Engineering Support",
     description:
       "Senior engineering and consulting support for space, mission-critical and digital technical programmes from Prague, Czech Republic.",
     path: "/",
+    includeOrganizationSchema: true,
   },
   services: {
     title: "Services & Solutions | ExoSpace Engineering & Consulting",
@@ -327,11 +379,13 @@ export const seo: Record<string, SeoEntry> = {
     description:
       "A Prague-based boutique engineering and consulting company focused on senior technical support for demanding programmes.",
     path: "/about",
+    includeOrganizationSchema: true,
   },
   contact: {
     title: "Contact | ExoSpace Engineering & Consulting",
     description:
       "Contact ExoSpace to discuss engineering support, delivery models, validation, training, digital platforms or technical studies.",
     path: "/contact",
+    includeOrganizationSchema: true,
   },
 };

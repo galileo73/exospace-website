@@ -55,21 +55,6 @@ export function SEO({ entry }: SEOProps) {
     const canonical = new URL(entry.path, company.website).toString();
     const image = new URL("/og-exospace.png", company.website).toString();
 
-    const organizationSchema = {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: company.name,
-      url: company.website,
-      email: company.email,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Prague",
-        addressCountry: "CZ",
-      },
-      sameAs: [],
-      description: company.tagline,
-    };
-
     const websiteSchema = {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -77,6 +62,26 @@ export function SEO({ entry }: SEOProps) {
       url: company.website,
       inLanguage: "en",
     };
+
+    const schemas: unknown[] = [websiteSchema];
+
+    if (entry.includeOrganizationSchema) {
+      const organizationSchema = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: company.name,
+        url: company.website,
+        email: company.email,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Prague",
+          addressCountry: "CZ",
+        },
+        sameAs: [],
+        description: company.tagline,
+      };
+      schemas.push(organizationSchema);
+    }
 
     document.title = entry.title;
     ensureMeta("name", "description", entry.description);
@@ -103,7 +108,7 @@ export function SEO({ entry }: SEOProps) {
       document.head.appendChild(script);
     }
 
-    script.textContent = JSON.stringify([organizationSchema, websiteSchema]);
+    script.textContent = JSON.stringify(schemas);
 
     setMeta('meta[name="theme-color"]', "content", "#06080a");
   }, [entry]);

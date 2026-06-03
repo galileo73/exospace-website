@@ -3,47 +3,15 @@ import { CTASection } from "../components/CTASection";
 import { SectionHeader } from "../components/SectionHeader";
 import { SpaceBackdrop } from "../components/SpaceBackdrop";
 import { SiteLink } from "../components/SiteLink";
-import { company, differentiators, sectors, services } from "../data/site";
-
-const heroSignals = [
-  "Systems engineering",
-  "Validation and reviews",
-  "Technical studies",
-  "Digital support",
-];
-
-const heroHighlights = [
-  {
-    title: "Requirements, architecture and interface control",
-    detail:
-      "Structured support for technical definition and coherent system baselines.",
-  },
-  {
-    title: "Verification, validation and operational readiness",
-    detail:
-      "Preparation for reviews, evidence management and delivery confidence.",
-  },
-  {
-    title: "Independent technical reviews and expert assessments",
-    detail:
-      "Focused judgement for complex decisions, risk areas and programme milestones.",
-  },
-];
-
-const engagementExamples = [
-  {
-    title: "Engineering reinforcement",
-    body: "Support to system engineering, requirements, interface coordination and review preparation for demanding technical activities.",
-  },
-  {
-    title: "Validation and readiness support",
-    body: "Support for validation planning, test logic, readiness evidence and technical assurance before milestones and delivery commitments.",
-  },
-  {
-    title: "Training and digital enablement",
-    body: "Knowledge transfer, technical web platforms and workflow-oriented digital support for organizations that need continuity and clarity.",
-  },
-];
+import {
+  company,
+  differentiators,
+  engagementExamples,
+  heroHighlights,
+  heroSignals,
+  sectors,
+  services,
+} from "../data/site";
 
 export function Home() {
   return (
